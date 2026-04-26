@@ -1,0 +1,29 @@
+{
+    "model_path": "/kaggle/working/best_unet_model.keras",
+    "image_size": 512,
+    "num_classes": 7,
+    "batch_size": 4,
+    "best_val_iou": 0.7383794188499451,
+    "best_val_accuracy": 0.7410250306129456,
+    "total_epochs": 30,
+    "class_names": [
+        "urban_land",
+        "agriculture_land",
+        "rangeland",
+        "forest_land",
+        "water",
+        "barren_land",
+        "unknown"
+    ],
+    "class_weights": {
+        "0": 0.10074310929639194,
+        "1": 0.014453700146896502,
+        "2": 0.0809038894647018,
+        "3": 0.06174272193629726,
+        "4": 0.26473093477658793,
+        "5": 0.07290619705561567,
+        "6": 0.040451944732350906
+    },
+    "training_samples": 682,
+    "validation_samples": 121
+}

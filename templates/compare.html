@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparison Analysis - SatelliteAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef3c7 100%);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-image {
+            transition: transform 0.3s ease;
+        }
+
+        .result-image:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen pb-12">
+
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <span
+                        class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">SatelliteAI</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="/" class="text-gray-600 hover:text-blue-600 font-semibold transition">Home</a>
+                    <a href="/upload" class="text-blue-600 hover:text-blue-700 font-semibold transition">New
+                        Analysis</a>
+                    <a href="/history"
+                        class="text-purple-600 hover:text-purple-700 font-semibold transition">History</a>
+                    <span class="text-gray-700 font-medium">{{ username }}</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center mb-12 fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Comparison Dashboard</h1>
+            <p class="text-xl text-gray-600">Analyzing changes across multiple satellite captures</p>
+        </div>
+
+        <!-- Images Sidebar-by-Side -->
+        <div class="grid gap-8 md:grid-cols-{{ predictions|length }} mb-12 fade-in">
+            {% for pred in predictions %}
+            <div class="bg-white rounded-3xl shadow-xl p-8 overflow-hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-6 text-center border-b pb-4">
+                    Analysis #{{ pred.id }} <br>
+                    <span class="text-sm font-normal text-gray-500">{{ pred.timestamp }}</span>
+                </h3>
+
+                <div class="space-y-6">
+                    <div class="text-center">
+                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Original</p>
+                        <img src="data:image/png;base64,{{ pred.prediction_data.original_image }}"
+                            alt="Original {{ pred.id }}"
+                            class="w-full h-auto rounded-xl shadow-md border border-gray-100 result-image">
+                    </div>
+
+                    <div class="text-center">
+                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Segmentation Mask
+                        </p>
+                        <img src="data:image/png;base64,{{ pred.prediction_data.mask_image }}" alt="Mask {{ pred.id }}"
+                            class="w-full h-auto rounded-xl shadow-md border border-gray-100 result-image">
+                    </div>
+
+                    <div class="text-center">
+                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Overlay View</p>
+                        <img src="data:image/png;base64,{{ pred.prediction_data.overlay_image }}"
+                            alt="Overlay {{ pred.id }}"
+                            class="w-full h-auto rounded-xl shadow-md border border-gray-100 result-image">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Classification Legend -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 mb-12 fade-in">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 7h.01M7 11h.01M7 15h.01M13 7h.01M13 11h.01M13 15h.01M17 7h.01M17 11h.01M17 15h.01" />
+                </svg>
+                Classification Color Legend
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-6">
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-300 shadow-sm mb-3"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Urban</span>
+                </div>
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-yellow-300 shadow-sm mb-3"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Agriculture</span>
+                </div>
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-fuchsia-300 shadow-sm mb-3"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Rangeland</span>
+                </div>
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-green-400 shadow-sm mb-3"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Forest</span>
+                </div>
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500 shadow-sm mb-3"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Water</span>
+                </div>
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-gray-200 shadow-sm mb-3 border border-gray-300"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Barren</span>
+                </div>
+                <div
+                    class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-blue-200 transition">
+                    <div class="w-12 h-12 rounded-xl bg-gray-800 shadow-sm mb-3"></div>
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-tighter">Unknown</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-2 mb-12 fade-in">
+            <!-- Histogram (Bar Chart) -->
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Distribution Comparison (Histogram)</h3>
+                <div class="relative h-96">
+                    <canvas id="histogramChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Line Graph -->
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Category Trends</h3>
+                <div class="relative h-96">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="bg-white rounded-3xl shadow-xl p-8 fade-in mb-12">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Detailed Stat Comparison</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="border-b-2 border-gray-100">
+                            <th class="py-4 px-6 font-bold text-gray-600">Land Cover Category</th>
+                            {% for pred in predictions %}
+                            <th class="py-4 px-6 font-bold text-blue-600 text-center">#{{ pred.id }} (%)</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set categories = predictions[0].area_statistics.keys()|list %}
+                        {% for cat in categories %}
+                        <tr class="border-b border-gray-50 hover:bg-gray-50 transition">
+                            <td class="py-4 px-6 font-semibold text-gray-700 capitalize">{{ cat.replace('_', ' ') }}
+                            </td>
+                            {% for pred in predictions %}
+                            <td class="py-4 px-6 text-center text-gray-600 font-mono">
+                                {% if pred.area_statistics.get(cat) %}
+                                {{ "%.2f"|format(pred.area_statistics[cat].percentage) }}%
+                                {% else %}
+                                0.00%
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4 fade-in">
+            <a href="/upload"
+                class="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold shadow-lg hover:shadow-blue-200 hover:-translate-y-1 transition text-center">
+                New Analysis
+            </a>
+            <a href="/"
+                class="w-full sm:w-auto px-10 py-4 bg-white text-gray-700 border-2 border-gray-200 rounded-2xl font-bold hover:bg-gray-50 hover:border-gray-300 hover:-translate-y-1 transition text-center">
+                Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // Using | safe filter to ensure JSON is not escaped for JavaScript consumption
+            const predictionsData = {{ predictions| tojson | safe
+        }};
+
+        if (!predictionsData || predictionsData.length === 0) return;
+
+        const labels = predictionsData.map(p => '#' + p.id);
+        const categories = Object.keys(predictionsData[0].area_statistics);
+
+        const colors = {
+            'urban_land': 'rgba(103, 232, 249, 0.7)',      // Cyan-300
+            'agriculture_land': 'rgba(253, 224, 71, 0.7)', // Yellow-300
+            'rangeland': 'rgba(240, 171, 252, 0.7)',       // Fuchsia-300
+            'forest_land': 'rgba(74, 222, 128, 0.7)',      // Green-400
+            'water': 'rgba(59, 130, 246, 0.7)',            // Blue-500
+            'barren_land': 'rgba(229, 231, 235, 0.7)',      // Gray-200
+            'unknown': 'rgba(31, 41, 55, 0.7)'             // Gray-800
+        };
+
+        const borderColors = {
+            'urban_land': 'rgba(103, 232, 249, 1)',
+            'agriculture_land': 'rgba(253, 224, 71, 1)',
+            'rangeland': 'rgba(240, 171, 252, 1)',
+            'forest_land': 'rgba(74, 222, 128, 1)',
+            'water': 'rgba(59, 130, 246, 1)',
+            'barren_land': 'rgba(229, 231, 235, 1)',
+            'unknown': 'rgba(31, 41, 55, 1)'
+        };
+
+        const datasets = categories.map((cat) => {
+            const color = colors[cat] || colors['unknown'];
+            const borderColor = borderColors[cat] || borderColors['unknown'];
+            return {
+                label: cat.replace('_', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+                data: predictionsData.map(p => p.area_statistics[cat] ? p.area_statistics[cat].percentage : 0),
+                backgroundColor: color,
+                borderColor: borderColor,
+                borderWidth: 2,
+                tension: 0.3
+            };
+        });
+
+        const histCtx = document.getElementById('histogramChart');
+        if (histCtx) {
+            new Chart(histCtx, {
+                type: 'bar',
+                data: { labels: labels, datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Percentage (%)' } } }
+                }
+            });
+        }
+
+        const lineCtx = document.getElementById('lineChart');
+        if (lineCtx) {
+            new Chart(lineCtx, {
+                type: 'line',
+                data: { labels: labels, datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Percentage (%)' } } }
+                }
+            });
+        }
+        }) ();
+    </script>
+</body>
+
+</html>

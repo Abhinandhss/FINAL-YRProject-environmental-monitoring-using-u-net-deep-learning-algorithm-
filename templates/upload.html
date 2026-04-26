@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Image - SatelliteAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes rotateEarth {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes orbitSatellite {
+            from {
+                transform: rotate(0deg) translateX(24px) rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg) translateX(24px) rotate(-360deg);
+            }
+        }
+
+        .logo-container {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .earth-icon {
+            width: 32px;
+            height: 32px;
+            animation: rotateEarth 12s linear infinite;
+            color: #2563eb;
+        }
+
+        .satellite-orbiter {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: orbitSatellite 6s linear infinite;
+        }
+
+        .satellite-icon {
+            width: 12px;
+            height: 12px;
+            color: #7c3aed;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef3c7 100%);
+        }
+
+        .upload-area {
+            border: 3px dashed #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area.drag-over {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+            transform: scale(1.02);
+        }
+
+        .preview-image {
+            max-height: 400px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen">
+
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="logo-container">
+                        <!-- Earth -->
+                        <svg class="earth-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        <!-- Satellite -->
+                        <div class="satellite-orbiter">
+                            <svg class="satellite-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L4.5 9h15L12 2zm0 2h.01M5.5 10l6.5 6 6.5-6h-13zM12 22l7.5-7h-15l7.5 7z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                    <span
+                        class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">SatelliteAI</span>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <a href="/history"
+                        class="text-blue-600 hover:text-blue-700 font-semibold transition duration-300">View History</a>
+                    <span class="text-gray-700 font-medium">Hello, {{ username }}!</span>
+                    <a href="/logout"
+                        class="text-red-600 hover:text-red-700 font-semibold transition duration-300">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <div class="text-center mb-12 fade-in">
+            <div class="flex items-center justify-center space-x-4 mb-4">
+                <div class="logo-container">
+                    <!-- Earth -->
+                    <svg class="earth-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                    <!-- Satellite -->
+                    <div class="satellite-orbiter">
+                        <svg class="satellite-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L4.5 9h15L12 2zm0 2h.01M5.5 10l6.5 6 6.5-6h-13zM12 22l7.5-7h-15l7.5 7z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-5xl font-bold text-gray-800">Upload Satellite Image</h1>
+            </div>
+            <p class="text-xl text-gray-600">Upload your high-resolution satellite image for AI-powered land cover
+                analysis</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div
+            class="mb-6 p-4 rounded-lg {% if category == 'error' %}bg-red-50 border border-red-200 text-red-700{% else %}bg-green-50 border border-green-200 text-green-700{% endif %} fade-in">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {% if category == 'error' %}
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    {% else %}
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    {% endif %}
+                </svg>
+                <span>{{ message }}</span>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 fade-in">
+
+            <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+
+                <div id="uploadArea" class="upload-area rounded-2xl p-12 text-center mb-8 cursor-pointer">
+                    <input type="file" id="fileInput" name="file" accept=".png,.jpg,.jpeg" class="hidden" required>
+
+                    <div id="uploadPrompt">
+                        <svg class="w-20 h-20 text-blue-400 mx-auto mb-6" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                            </path>
+                        </svg>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Drop your image here</h3>
+                        <p class="text-gray-600 mb-4">or click to browse</p>
+                        <p class="text-sm text-gray-500">Supports PNG, JPG, JPEG (Max 16MB)</p>
+                    </div>
+
+                    <div id="previewArea" class="hidden">
+                        <img id="previewImage" class="preview-image mx-auto rounded-xl shadow-lg mb-4">
+                        <p id="fileName" class="text-lg font-semibold text-gray-800 mb-2"></p>
+                        <p id="fileSize" class="text-sm text-gray-600 mb-4"></p>
+                        <button type="button" id="changeImage"
+                            class="text-blue-600 hover:text-blue-700 font-semibold transition duration-300">
+                            Change Image
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="analyzeBtn" disabled
+                    class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:from-blue-600 hover:to-purple-700 transition duration-300 shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                    <span id="btnText">Analyze Image</span>
+                    <span id="btnLoader" class="hidden">
+                        <svg class="animate-spin inline-block w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                        Processing...
+                    </span>
+                </button>
+            </form>
+
+        </div>
+
+        <div class="mt-12 grid md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl shadow-lg p-6 fade-in text-center">
+                <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="font-bold text-gray-800 text-lg mb-2">High Resolution</h3>
+                <p class="text-gray-600 text-sm">Upload satellite images up to 16MB</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 fade-in text-center">
+                <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <h3 class="font-bold text-gray-800 text-lg mb-2">Fast Processing</h3>
+                <p class="text-gray-600 text-sm">Results in seconds with GPU acceleration</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 fade-in text-center">
+                <div class="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="font-bold text-gray-800 text-lg mb-2">Detailed Analytics</h3>
+                <p class="text-gray-600 text-sm">Area statistics for each land class</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadPrompt = document.getElementById('uploadPrompt');
+        const previewArea = document.getElementById('previewArea');
+        const previewImage = document.getElementById('previewImage');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const changeImage = document.getElementById('changeImage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const uploadForm = document.getElementById('uploadForm');
+        const btnText = document.getElementById('btnText');
+        const btnLoader = document.getElementById('btnLoader');
+
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        changeImage.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        function handleFileSelect(file) {
+            if (!file.type.match('image/(png|jpeg|jpg)')) {
+                alert('Please select a valid image file (PNG, JPG, or JPEG)');
+                return;
+            }
+
+            if (file.size > 16 * 1024 * 1024) {
+                alert('File size exceeds 16MB limit');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                fileName.textContent = file.name;
+                fileSize.textContent = `Size: ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+
+                uploadPrompt.classList.add('hidden');
+                previewArea.classList.remove('hidden');
+                analyzeBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        uploadForm.addEventListener('submit', (e) => {
+            analyzeBtn.disabled = true;
+            btnText.classList.add('hidden');
+            btnLoader.classList.remove('hidden');
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History - SatelliteAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes rotateEarth {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes orbitSatellite {
+            from {
+                transform: rotate(0deg) translateX(24px) rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg) translateX(24px) rotate(-360deg);
+            }
+        }
+
+        .logo-container {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .earth-icon {
+            width: 32px;
+            height: 32px;
+            animation: rotateEarth 12s linear infinite;
+            color: #2563eb;
+        }
+
+        .satellite-orbiter {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: orbitSatellite 6s linear infinite;
+        }
+
+        .satellite-icon {
+            width: 12px;
+            height: 12px;
+            color: #7c3aed;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #fef3c7 100%);
+        }
+
+        .history-card {
+            transition: all 0.3s ease;
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Trash Icon Animation */
+        .trash-btn {
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .trash-lid {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: 3px 6px;
+        }
+
+        .trash-btn:hover .trash-lid {
+            transform: rotate(-70deg) translateY(-3px) translateX(-1px);
+        }
+
+        .trash-btn:hover {
+            color: #ef4444;
+            background-color: #fee2e2;
+            transform: scale(1.1);
+        }
+
+        .color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 4px;
+        }
+
+        .select-checkbox {
+            display: none;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #2563eb;
+        }
+
+        .selection-mode .select-checkbox {
+            display: block;
+        }
+
+        .selection-mode .history-card {
+            cursor: pointer;
+        }
+
+        .selection-mode .history-card.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+
+        #compare-btn-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="gradient-bg min-h-screen">
+
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="logo-container">
+                        <!-- Earth -->
+                        <svg class="earth-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        <!-- Satellite -->
+                        <div class="satellite-orbiter">
+                            <svg class="satellite-icon" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L4.5 9h15L12 2zm0 2h.01M5.5 10l6.5 6 6.5-6h-13zM12 22l7.5-7h-15l7.5 7z">
+                                </path>
+                            </svg>
+                        </div>
+                    </div>
+                    <span
+                        class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">SatelliteAI</span>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <a href="/upload"
+                        class="text-blue-600 hover:text-blue-700 font-semibold transition duration-300">New Analysis</a>
+                    <span class="text-gray-700 font-medium">{{ username }}</span>
+                    <a href="/logout"
+                        class="text-red-600 hover:text-red-700 font-semibold transition duration-300">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <div class="text-center mb-12 fade-in">
+            <div class="flex items-center justify-center space-x-4 mb-4">
+                <div class="logo-container">
+                    <!-- Earth -->
+                    <svg class="earth-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                            d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                    <!-- Satellite -->
+                    <div class="satellite-orbiter">
+                        <svg class="satellite-icon" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L4.5 9h15L12 2zm0 2h.01M5.5 10l6.5 6 6.5-6h-13zM12 22l7.5-7h-15l7.5 7z">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-5xl font-bold text-gray-800">Analysis History</h1>
+            </div>
+            <p class="text-xl text-gray-600">Review and re-access your previous satellite image analyses</p>
+
+            <div class="mt-8 flex justify-center space-x-4">
+                <button id="toggle-select-btn" onclick="toggleSelectionMode()"
+                    class="bg-white border-2 border-blue-600 text-blue-600 px-6 py-2 rounded-xl font-bold hover:bg-blue-50 transition duration-300">
+                    Select for Comparison
+                </button>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div
+            class="mb-6 p-4 rounded-lg {% if category == 'error' %}bg-red-50 border border-red-200 text-red-700{% else %}bg-green-50 border border-green-200 text-green-700{% endif %} fade-in">
+            <div class="flex items-center">
+                <span class="mr-2">{% if category == 'error' %}⚠️{% else %}✅{% endif %}</span>
+                <span>{{ message }}</span>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 fade-in">
+            {% if predictions %}
+            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {% for prediction in predictions %}
+                <div class="history-card group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl p-6 relative overflow-hidden flex flex-col justify-between"
+                    data-id="{{ prediction.id }}" onclick="handleCardClick(event, '{{ prediction.id }}')">
+
+                    <!-- Selection Overlay (Only visible in selection mode) -->
+                    <div class="selection-overlay absolute top-4 right-4 z-10">
+                        <input type="checkbox" class="select-checkbox hidden" value="{{ prediction.id }}"
+                            onchange="handleCheckboxChange(event)">
+                        <div
+                            class="check-icon hidden bg-blue-600 text-white rounded-full p-1 border-2 border-white shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
+                                    d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div
+                            class="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-gray-400">
+                            <div class="flex items-center space-x-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                                    </path>
+                                </svg>
+                                <span>Analysis #{{ prediction.id }}</span>
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>{{ prediction.timestamp.split(' ')[0] }}</span>
+                            </div>
+                        </div>
+
+                        <div class="py-2">
+                            <h3 class="text-xl font-bold text-slate-800 leading-tight group-hover:text-blue-600 transition truncate"
+                                title="{{ prediction.image_name }}">
+                                {{ prediction.image_name }}
+                            </h3>
+                            <p class="text-sm text-gray-500 mt-1 flex items-center">
+                                <svg class="w-3.5 h-3.5 mr-1 text-gray-400" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                    </path>
+                                </svg>
+                                Satellite Capture
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex items-center justify-between pt-4 border-t border-gray-50">
+                        <a href="/results/{{ prediction.id }}"
+                            class="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700 transition">
+                            <span>View Report</span>
+                            <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </a>
+
+                        <form action="{{ url_for('delete_history', prediction_id=prediction.id) }}" method="POST"
+                            class="inline" onsubmit="return confirm('Are you sure you want to delete this analysis?');">
+                            <button type="submit"
+                                class="trash-btn text-gray-400 hover:text-red-500 transition p-2 rounded-lg"
+                                title="Delete">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path class="trash-lid" d="M3 6h18M9 6v-1a1 1 0 011-1h4a1 1 0 011 1v1"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 5v6m4-6v6"
+                                        stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <div class="bg-gray-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                        </path>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">No analysis history yet</h3>
+                <p class="text-gray-600 mb-8">Start by uploading your first satellite image for analysis</p>
+                <a href="/upload"
+                    class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-xl font-bold hover:from-blue-600 hover:to-purple-700 transition duration-300 shadow-lg">
+                    Upload Image
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div id="compare-btn-container">
+        <button onclick="goToComparison()"
+            class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-2xl font-bold shadow-2xl hover:scale-105 transition duration-300 flex items-center space-x-2">
+            <span>Compare Selected</span>
+            <span id="select-count"
+                class="bg-white text-blue-600 rounded-full w-6 h-6 flex items-center justify-center text-sm">0</span>
+        </button>
+    </div>
+
+    <script>
+        let selectionMode = false;
+        let selectedIds = [];
+
+        function toggleSelectionMode() {
+            selectionMode = !selectionMode;
+            const container = document.querySelector('.bg-white.rounded-3xl');
+            const btn = document.getElementById('toggle-select-btn');
+
+            if (selectionMode) {
+                container.classList.add('selection-mode');
+                btn.textContent = 'Cancel Selection';
+                btn.classList.replace('text-blue-600', 'text-red-600');
+                btn.classList.replace('border-blue-600', 'border-red-600');
+            } else {
+                container.classList.remove('selection-mode');
+                btn.textContent = 'Select for Comparison';
+                btn.classList.replace('text-red-600', 'text-blue-600');
+                btn.classList.replace('border-red-600', 'border-blue-600');
+                clearSelection();
+            }
+        }
+
+        function handleCardClick(event, id) {
+            if (!selectionMode) return;
+            if (event.target.tagName === 'A' || event.target.closest('form') || event.target.tagName === 'INPUT') return;
+
+            const checkbox = event.currentTarget.querySelector('.select-checkbox');
+            checkbox.checked = !checkbox.checked;
+            handleCheckboxChange(event, checkbox);
+        }
+
+        function handleCheckboxChange(event, manualCheckbox) {
+            const checkboxes = document.querySelectorAll('.select-checkbox:checked');
+            let currentSelected = Array.from(checkboxes);
+
+            if (currentSelected.length > 3) {
+                alert('Maximum 3 images can be selected');
+                const target = manualCheckbox || (event ? event.target : null);
+                if (target && target.classList && target.classList.contains('select-checkbox')) {
+                    target.checked = false;
+                }
+                // Recalculate after unchecking
+                const remainingCheckboxes = document.querySelectorAll('.select-checkbox:checked');
+                selectedIds = Array.from(remainingCheckboxes).map(cb => cb.value);
+            } else {
+                selectedIds = currentSelected.map(cb => cb.value);
+            }
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const container = document.getElementById('compare-btn-container');
+            const countSpan = document.getElementById('select-count');
+
+            // Update card styling and icons
+            document.querySelectorAll('.history-card').forEach(card => {
+                const id = card.getAttribute('data-id');
+                const isSelected = selectedIds.includes(id);
+                const checkIcon = card.querySelector('.check-icon');
+
+                if (isSelected) {
+                    card.classList.add('selected');
+                    if (checkIcon) checkIcon.classList.remove('hidden');
+                } else {
+                    card.classList.remove('selected');
+                    if (checkIcon) checkIcon.classList.add('hidden');
+                }
+            });
+
+            if (selectedIds.length >= 2) {
+                container.style.display = 'block';
+                countSpan.textContent = selectedIds.length;
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function clearSelection() {
+            selectedIds = [];
+            document.querySelectorAll('.select-checkbox').forEach(cb => cb.checked = false);
+            updateUI();
+        }
+
+        function goToComparison() {
+            if (selectedIds.length < 2) return;
+            const params = new URLSearchParams();
+            selectedIds.forEach(id => params.append('ids', id));
+            window.location.href = `/compare?${params.toString()}`;
+        }
+    </script>
+
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-400">&copy; 2025 SatelliteAI. All rights reserved. Powered by Deep Learning Technology.
+            </p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
